@@ -1,0 +1,21 @@
+name: Circuitfolio
+type: theme
+description: 'An accessible developer portfolio, technical journal, and tutorial theme powered by Coloration and Zevarix Themes palettes.'
+core_version_requirement: ^11.4 || ^12
+base theme: coloration
+libraries:
+  - circuitfolio/global
+  - circuitfolio/print
+regions:
+  branding: 'Branding'
+  primary_navigation: 'Primary navigation'
+  utility: 'Utility / Header actions'
+  highlighted: 'Highlighted'
+  help: 'Help'
+  breadcrumb: 'Breadcrumb'
+  hero: 'Hero / Page header'
+  content: 'Content'
+  sidebar_first: 'Primary sidebar'
+  sidebar_second: 'Secondary sidebar'
+  footer: 'Footer'
+  footer_bottom: 'Footer bottom'

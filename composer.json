@@ -1,0 +1,74 @@
+{
+  "name": "drupal/circuitfolio",
+  "description": "An accessible developer portfolio, technical journal, and tutorial theme built on Coloration and Zevarix Themes palettes.",
+  "type": "drupal-theme",
+  "license": "GPL-2.0-or-later",
+  "homepage": "https://www.drupal.org/project/circuitfolio",
+  "authors": [
+    {
+      "name": "Peder Klockmann (zevarix)",
+      "homepage": "https://www.drupal.org/u/zevarix",
+      "role": "Maintainer"
+    }
+  ],
+  "support": {
+    "issues": "https://www.drupal.org/project/issues/circuitfolio",
+    "source": "https://git.drupalcode.org/project/circuitfolio"
+  },
+  "repositories": [
+    {
+      "type": "composer",
+      "url": "https://packages.drupal.org/8"
+    }
+  ],
+  "require": {
+    "php": ">=8.3",
+    "drupal/coloration": "^1.0",
+    "drupal/core": "^11.4 || ^12"
+  },
+  "require-dev": {
+    "dealerdirect/phpcodesniffer-composer-installer": "^1.1",
+    "drupal/coder": "^9.0",
+    "mglaman/phpstan-drupal": "^2.0",
+    "phpstan/extension-installer": "^1.4",
+    "phpstan/phpstan": "^2.1",
+    "phpstan/phpstan-deprecation-rules": "^2.0",
+    "phpunit/phpunit": "^11.5",
+    "vincentlanglet/twig-cs-fixer": "^3.5"
+  },
+  "autoload": {
+    "psr-4": {
+      "Drupal\\circuitfolio\\": "src/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "Drupal\\Tests\\circuitfolio\\": "tests/src/"
+    }
+  },
+  "config": {
+    "allow-plugins": {
+      "dealerdirect/phpcodesniffer-composer-installer": true,
+      "phpstan/extension-installer": true
+    },
+    "sort-packages": true
+  },
+  "minimum-stability": "dev",
+  "prefer-stable": true,
+  "scripts": {
+    "lint:php": "php -r '$it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(\".\")); $ok = true; foreach ($it as $f) { $p = $f->getPathname(); if (preg_match(\"#/(vendor|node_modules)/#\", $p)) continue; if (preg_match(\"/\\.(php|inc|theme)$/\", $p)) { passthru(\"php -l \" . escapeshellarg($p), $c); if ($c !== 0) $ok = false; } } exit($ok ? 0 : 1);'",
+    "check:php": "phpcs --standard=phpcs.xml.dist",
+    "fix:php": "phpcbf --standard=phpcs.xml.dist",
+    "stan": "phpstan analyse --configuration=phpstan.neon",
+    "check:twig": "bash -c 'dirs=(); for d in templates components; do [ -d \"$d\" ] && dirs+=(\"$d\"); done; if [ ${#dirs[@]} -gt 0 ]; then twig-cs-fixer lint \"${dirs[@]}\"; else echo \"No Twig templates yet (design pending).\"; fi'",
+    "test:unit": "phpunit --configuration=phpunit.xml.dist --testsuite=unit",
+    "check": [
+      "@composer validate --strict",
+      "@lint:php",
+      "@check:php",
+      "@stan",
+      "@check:twig",
+      "@test:unit"
+    ]
+  }
+}

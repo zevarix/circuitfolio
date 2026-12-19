@@ -1,0 +1,8 @@
+/*
+ * Circuitfolio 2.0 — Subtheme base stylesheet placeholder.
+ *
+ * Layout and typography rules will be authored here after Phase 2 visual
+ * design approval. Native modern CSS only — zero build step required on
+ * Composer install.
+ */
+@layer subtheme.base;

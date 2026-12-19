@@ -1,0 +1,23 @@
+global:
+  css:
+    base:
+      css/tokens.css: {}
+      css/base.css: {}
+  dependencies:
+    - core/drupal
+    - core/once
+    - coloration/base
+    - coloration/appearance
+
+print:
+  css:
+    theme:
+      css/print.css:
+        media: print
+
+appearance-override:
+  css:
+    theme:
+      css/appearance-override.css: {}
+  dependencies:
+    - coloration/appearance

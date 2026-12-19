@@ -1,0 +1,5 @@
+# Configuration schema for the Circuitfolio theme.
+# Inherits all Zevarix Themes palette and appearance settings from Coloration.
+circuitfolio.settings:
+  type: coloration.settings
+  label: 'Circuitfolio settings'

@@ -1,0 +1,102 @@
+include:
+  - project: $_GITLAB_TEMPLATES_REPO
+    ref: $_GITLAB_TEMPLATES_REF
+    file:
+      - '/includes/include.drupalci.main.yml'
+      - '/includes/include.drupalci.variables.yml'
+      - '/includes/include.drupalci.workflows.yml'
+
+variables:
+  # Drupal 11.4+ / 11.5+ and Drupal 12 forward-compatibility test matrix.
+  OPT_IN_TEST_CURRENT: '1'
+  OPT_IN_TEST_NEXT_MINOR: '1'
+  OPT_IN_TEST_NEXT_MAJOR: '1'
+  OPT_IN_TEST_PREVIOUS_MAJOR: '0'
+
+  # Fail-closed validation (matching Peder's engineering standards).
+  _ALL_VALIDATE_ALLOW_FAILURE: '0'
+  _PHPCS_ALLOW_FAILURE: '0'
+  _PHPSTAN_ALLOW_FAILURE: '0'
+  _ESLINT_ALLOW_FAILURE: '0'
+  _STYLELINT_ALLOW_FAILURE: '0'
+  _CSPELL_ALLOW_FAILURE: '0'
+
+  # Keep synced 1:1 with .cspell.json words.
+  _CSPELL_WORDS: 'actionlint atag autowiring circuitfolio claro coloration colorations cspell dblog drupalci drupalcode drush fouc gitleaks hostinger klockmann lando oklch olivero peder phpcbf phpcs phpstan phpunit sonoran starterkit stylelint subtheme subthemes twigcs wcag webform zevarix'
+
+  # Run PHPUnit suites concurrently in Drupal.org runners.
+  _PHPUNIT_CONCURRENT: '1'
+
+  # Opt-in switch for running the Playwright WCAG 2.2 AA gate in GitLab CI.
+  CIRCUITFOLIO_RUN_PLAYWRIGHT_A11Y: '0'
+
+# Custom WCAG 2.2 AA Playwright + axe-core hook (mirrors GitHub Actions gate).
+# Provisions a disposable SQLite Drupal instance from the composer job artifacts
+# and serves it on loopback (127.0.0.1:8888) for live Playwright + axe-core scans.
+playwright-a11y:
+  stage: test
+  image: mcr.microsoft.com/playwright:v1.52.0-noble
+  needs:
+    - composer
+  rules:
+    - if: '$CIRCUITFOLIO_RUN_PLAYWRIGHT_A11Y == "1"'
+  variables:
+    A11Y_BASE_URL: 'http://127.0.0.1:8888'
+  before_script:
+    - apt-get update && apt-get install -y --no-install-recommends curl php-cli php-gd php-mbstring php-sqlite3 php-xml
+  script:
+    - |
+      set -euo pipefail
+      WEB_ROOT="${_WEB_ROOT:-web}"
+      DB_DIR="/tmp/drupal-gitlab-a11y-db"
+      rm -rf "$DB_DIR"
+      mkdir -p "$DB_DIR"
+
+      cd "$WEB_ROOT"
+      php core/scripts/drupal install minimal \
+        --sqlite "$DB_DIR/a11y.sqlite" \
+        --site-name "Circuitfolio GitLab A11y Fixture" \
+        --no-interaction
+
+      php -r '
+        $autoloader = require "../vendor/autoload.php";
+        $request = \Symfony\Component\HttpFoundation\Request::createFromGlobals();
+        $kernel = \Drupal\Core\DrupalKernel::createFromRequest($request, $autoloader, "prod");
+        $kernel->boot();
+        $kernel->preHandle($request);
+        $container = $kernel->getContainer();
+        $container->get("theme_installer")->install(["coloration", "circuitfolio"]);
+        $container->get("config.factory")->getEditable("system.theme")
+          ->set("default", "circuitfolio")
+          ->save();
+        drupal_flush_all_caches();
+      '
+
+      php -S 127.0.0.1:8888 -t . .ht.router.php \
+        > /tmp/drupal-gitlab-a11y.log 2>&1 &
+      SERVER_PID=$!
+      trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+
+      READY=0
+      for _ in $(seq 1 30); do
+        if curl -fsS -o /dev/null http://127.0.0.1:8888/; then
+          READY=1
+          break
+        fi
+        sleep 1
+      done
+      if [ "$READY" -ne 1 ]; then
+        echo "ERROR: Disposable Drupal server did not become ready on 127.0.0.1:8888." >&2
+        cat /tmp/drupal-gitlab-a11y.log >&2 || true
+        exit 1
+      fi
+
+      cd "themes/custom/circuitfolio"
+      npm install --ignore-scripts
+      npm run test:a11y
+  artifacts:
+    when: always
+    expire_in: 7 days
+    paths:
+      - web/themes/custom/circuitfolio/playwright-report/
+      - web/themes/custom/circuitfolio/test-results/

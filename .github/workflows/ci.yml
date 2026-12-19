@@ -1,0 +1,339 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+      - '2.0.x'
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Pre-release resolution for drupal/coloration before 1.0.0-alpha1 publishes
+  # on packages.drupal.org/8. Set repository variable COLORATION_REPO_URL (e.g.
+  # https://github.com/zevarix/drupal-coloration.git) and optional
+  # COLORATION_CONSTRAINT (default: 1.0.x-dev as 1.0.0) during pre-release,
+  # then unset COLORATION_REPO_URL once drupal/coloration:^1.0 is live on
+  # packages.drupal.org/8 for zero-edit transition.
+  COLORATION_REPO_URL: ${{ vars.COLORATION_REPO_URL }}
+  COLORATION_CONSTRAINT: ${{ vars.COLORATION_CONSTRAINT || '1.0.x-dev as 1.0.0' }}
+
+jobs:
+  static-quality:
+    name: Static quality & security
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check whitespace hygiene
+        run: git diff --check
+
+      - name: Secret scan (gitleaks)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Lint GitHub Actions workflows (pinned actionlint container)
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE:/repo:ro" \
+            -w /repo \
+            rhysd/actionlint:1.7.12 \
+            -color
+
+      - name: Setup PHP 8.5
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          tools: composer:v2
+          coverage: none
+
+      - name: Validate composer.json
+        run: composer validate --strict
+
+      - name: Configure pre-release drupal/coloration fallback (when needed)
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -f "../coloration/composer.json" ]; then
+            composer config repositories.coloration path "../coloration"
+            composer require --no-update "drupal/coloration:${COLORATION_CONSTRAINT}"
+          elif [ -n "${COLORATION_REPO_URL:-}" ]; then
+            composer config repositories.coloration vcs "${COLORATION_REPO_URL}"
+            composer require --no-update "drupal/coloration:${COLORATION_CONSTRAINT}"
+          else
+            echo "Resolving drupal/coloration:^1.0 from packages.drupal.org/8."
+          fi
+
+      - name: Install Composer dependencies
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Composer security audit
+        run: composer audit
+
+      - name: PHP syntax lint
+        run: composer lint:php
+
+      - name: PHPCS (Drupal & DrupalPractice)
+        run: composer check:php
+
+      - name: PHPStan Level 6
+        run: composer stan
+
+      - name: Twig coding standards
+        run: composer check:twig
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install Node.js dev dependencies
+        run: npm install --ignore-scripts
+
+      - name: ESLint (JavaScript & YAML)
+        run: |
+          npm run lint:js
+          npm run lint:yaml
+
+      - name: Stylelint (CSS)
+        run: npm run lint:css
+
+      - name: CSpell (Spelling)
+        run: npm run lint:spell
+
+      - name: Verify GitLab CI & CSpell parity
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash ./scripts/validate-local.sh --parity-only
+
+  phpunit-matrix:
+    name: PHPUnit (PHP ${{ matrix.php }} / Drupal ${{ matrix.drupal }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - php: '8.3'
+            drupal: '^11.4'
+          - php: '8.5'
+            drupal: '^11.5'
+          - php: '8.5'
+            drupal: '^12.0@dev'
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup PHP ${{ matrix.php }}
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: pdo_sqlite, gd, mbstring, xml, curl, zip
+          tools: composer:v2
+          coverage: none
+
+      - name: Provision temporary Drupal ${{ matrix.drupal }} project
+        shell: bash
+        env:
+          DRUPAL_CONSTRAINT: ${{ matrix.drupal }}
+        run: |
+          set -euo pipefail
+          BUILD_DIR="/tmp/drupal-ci"
+          rm -rf "$BUILD_DIR"
+          mkdir -p "$BUILD_DIR/web/themes/custom" "$BUILD_DIR/browser_output" "$BUILD_DIR/db"
+
+          cd "$BUILD_DIR"
+          composer init \
+            --name="zevarix/circuitfolio-ci-harness" \
+            --stability=dev \
+            --no-interaction
+          composer config prefer-stable true
+          composer config allow-plugins.composer/installers true
+          composer config allow-plugins.drupal/core-composer-scaffold true
+          composer config repositories.drupal composer https://packages.drupal.org/8
+          composer config extra.drupal-scaffold.locations.web-root "web/"
+          composer config --json extra.installer-paths '{
+            "web/core": ["type:drupal-core"],
+            "web/modules/contrib/{$name}": ["type:drupal-module"],
+            "web/themes/contrib/{$name}": ["type:drupal-theme"],
+            "web/profiles/contrib/{$name}": ["type:drupal-profile"]
+          }'
+
+          # Pre-release drupal/coloration fallback (path -> VCS -> packages.drupal.org).
+          COLORATION_REQ="drupal/coloration:^1.0"
+          if [ -f "$GITHUB_WORKSPACE/../coloration/composer.json" ]; then
+            composer config repositories.coloration path "$GITHUB_WORKSPACE/../coloration"
+            COLORATION_REQ="drupal/coloration:${COLORATION_CONSTRAINT}"
+          elif [ -n "${COLORATION_REPO_URL:-}" ]; then
+            composer config repositories.coloration vcs "${COLORATION_REPO_URL}"
+            COLORATION_REQ="drupal/coloration:${COLORATION_CONSTRAINT}"
+          fi
+
+          composer require --no-interaction --no-progress --prefer-dist \
+            "composer/installers:^2.0" \
+            "drupal/core-composer-scaffold:${DRUPAL_CONSTRAINT}" \
+            "drupal/core-recommended:${DRUPAL_CONSTRAINT}" \
+            "drupal/core-dev:${DRUPAL_CONSTRAINT}" \
+            "$COLORATION_REQ"
+
+          ln -s "$GITHUB_WORKSPACE" "$BUILD_DIR/web/themes/custom/circuitfolio"
+
+      - name: Run PHPUnit Unit & Functional suites against Drupal ${{ matrix.drupal }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          BUILD_DIR="/tmp/drupal-ci"
+          cd "$BUILD_DIR"
+
+          php -S 127.0.0.1:8888 -t "$BUILD_DIR/web" "$BUILD_DIR/web/.ht.router.php" \
+            > /tmp/drupal-phpunit-server.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+
+          for _ in $(seq 1 30); do
+            if curl -fsS -o /dev/null http://127.0.0.1:8888/core/install.php; then
+              break
+            fi
+            sleep 1
+          done
+
+          export SIMPLETEST_DB="sqlite://localhost//tmp/drupal-ci/db/test.sqlite"
+          export SIMPLETEST_BASE_URL="http://127.0.0.1:8888"
+          export BROWSERTEST_OUTPUT_DIRECTORY="$BUILD_DIR/browser_output"
+
+          ./vendor/bin/phpunit -c web/core/phpunit.xml.dist \
+            web/themes/custom/circuitfolio/tests/src/Unit
+
+          if [ -d web/themes/custom/circuitfolio/tests/src/Functional ]; then
+            ./vendor/bin/phpunit -c web/core/phpunit.xml.dist \
+              web/themes/custom/circuitfolio/tests/src/Functional
+          fi
+
+  accessibility-playwright:
+    name: WCAG 2.2 AA (Playwright + axe-core)
+    runs-on: ubuntu-latest
+    needs:
+      - static-quality
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup PHP 8.5
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: pdo_sqlite, gd, mbstring, xml, curl, zip
+          tools: composer:v2
+          coverage: none
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install Playwright dependencies & Chromium
+        run: |
+          npm install --ignore-scripts
+          npx playwright install --with-deps chromium
+
+      - name: Provision disposable SQLite Drupal 11.5 site with Circuitfolio enabled
+        shell: bash
+        run: |
+          set -euo pipefail
+          BUILD_DIR="/tmp/drupal-a11y"
+          rm -rf "$BUILD_DIR"
+          mkdir -p "$BUILD_DIR/web/themes/custom" "$BUILD_DIR/db"
+
+          cd "$BUILD_DIR"
+          composer init \
+            --name="zevarix/circuitfolio-a11y-harness" \
+            --stability=dev \
+            --no-interaction
+          composer config prefer-stable true
+          composer config allow-plugins.composer/installers true
+          composer config allow-plugins.drupal/core-composer-scaffold true
+          composer config repositories.drupal composer https://packages.drupal.org/8
+          composer config extra.drupal-scaffold.locations.web-root "web/"
+          composer config --json extra.installer-paths '{
+            "web/core": ["type:drupal-core"],
+            "web/modules/contrib/{$name}": ["type:drupal-module"],
+            "web/themes/contrib/{$name}": ["type:drupal-theme"],
+            "web/profiles/contrib/{$name}": ["type:drupal-profile"]
+          }'
+
+          COLORATION_REQ="drupal/coloration:^1.0"
+          if [ -f "$GITHUB_WORKSPACE/../coloration/composer.json" ]; then
+            composer config repositories.coloration path "$GITHUB_WORKSPACE/../coloration"
+            COLORATION_REQ="drupal/coloration:${COLORATION_CONSTRAINT}"
+          elif [ -n "${COLORATION_REPO_URL:-}" ]; then
+            composer config repositories.coloration vcs "${COLORATION_REPO_URL}"
+            COLORATION_REQ="drupal/coloration:${COLORATION_CONSTRAINT}"
+          fi
+
+          composer require --no-interaction --no-progress --prefer-dist \
+            "composer/installers:^2.0" \
+            "drupal/core-composer-scaffold:^11.5" \
+            "drupal/core-recommended:^11.5" \
+            "drush/drush:^13.0" \
+            "$COLORATION_REQ"
+
+          ln -s "$GITHUB_WORKSPACE" "$BUILD_DIR/web/themes/custom/circuitfolio"
+
+          ./vendor/bin/drush site:install minimal \
+            --db-url="sqlite:///tmp/drupal-a11y/db/a11y.sqlite" \
+            --site-name="Circuitfolio A11y Fixture" \
+            --yes
+          ./vendor/bin/drush theme:enable coloration circuitfolio --yes
+          ./vendor/bin/drush config:set system.theme default circuitfolio --yes
+          ./vendor/bin/drush cache:rebuild
+
+      - name: Run WCAG 2.2 AA Playwright smoke gate against disposable Drupal server
+        shell: bash
+        run: |
+          set -euo pipefail
+          BUILD_DIR="/tmp/drupal-a11y"
+
+          php -S 127.0.0.1:8888 -t "$BUILD_DIR/web" "$BUILD_DIR/web/.ht.router.php" \
+            > /tmp/drupal-a11y-server.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+
+          READY=0
+          for _ in $(seq 1 30); do
+            if curl -fsS -o /dev/null http://127.0.0.1:8888/; then
+              READY=1
+              break
+            fi
+            sleep 1
+          done
+          if [ "$READY" -ne 1 ]; then
+            echo "ERROR: Disposable Drupal server did not become ready on 127.0.0.1:8888." >&2
+            cat /tmp/drupal-a11y-server.log >&2 || true
+            exit 1
+          fi
+
+          A11Y_BASE_URL="http://127.0.0.1:8888" npm run test:a11y
+
+      - name: Upload Playwright report on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-a11y-report
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore

@@ -1,0 +1,13 @@
+/*
+ * Circuitfolio 2.0 — Subtheme token layer placeholder.
+ *
+ * Consumes Coloration / Zevarix Themes custom properties (--ground, --card,
+ * --panel, --ink, --ink-2, --ink-3, --line, --line-2, --sidebar, --sidebar-2,
+ * --sidebar-text, --side-ink, --side-strong, --side-dim, --side-line, --track,
+ * --switch-off-bg, --on-ink, --ink-hover, --detail, --pop-*, 12 semantic
+ * status tokens, and --accent / --accent-hover / --accent-soft).
+ *
+ * Visual design tokens (typography, spacing, radii) will be authored here
+ * after Phase 2 concept approval. Native modern CSS only — no build step.
+ */
+@layer subtheme.tokens, subtheme.base, subtheme.components, subtheme.overrides;
