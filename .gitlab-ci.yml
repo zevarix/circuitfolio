@@ -22,7 +22,7 @@ variables:
   _CSPELL_ALLOW_FAILURE: '0'
 
   # Keep synced 1:1 with .cspell.json words.
-  _CSPELL_WORDS: 'actionlint analyse atag autowiring behat circuitfolio claro coloration colorations cspell cutover dblog dealerdirect drupalci drupalcode drush endfor endmacro escapeshellarg fieldsets focusability focusables fontawesome fouc gitleaks hostinger klockmann labelledby lando langcode mglaman networkidle nums oklch olivero overflowers passthru peder pederklockmann phpcbf phpcodesniffer phpcs phpstan phpunit preg ryaml sonoran starterkit stylelint stylesheet subtheme subthemes symfony tabindex tbachert twigcs vincentlanglet wcag webform webforms zevarix'
+  _CSPELL_WORDS: 'actionlint analyse atag autowiring behat circuitfolio claro coloration colorations cspell cutover dblog dealerdirect drupalci drupalcode drush endfor endmacro escapeshellarg fieldsets focusability focusables fontawesome fouc gitleaks highlightjs hostinger klockmann labelledby lando langcode mglaman networkidle nums oklch olivero overflowers passthru peder pederklockmann phpcbf phpcodesniffer phpcs phpstan phpunit preg ryaml sonoran starterkit stylelint stylesheet subtheme subthemes symfony tabindex tbachert twigcs vincentlanglet wcag webform webforms zevarix'
 
   # Run PHPUnit suites concurrently in Drupal.org runners.
   _PHPUNIT_CONCURRENT: '1'
