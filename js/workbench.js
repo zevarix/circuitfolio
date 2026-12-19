@@ -149,12 +149,17 @@
         // 2. Contextual Document Outline & Section Spy inside the rail.
         const tocSection = shell.querySelector('[data-cf-rail-toc]');
         const tocList = shell.querySelector('[data-cf-rail-toc-list]');
+        const railScroll = shell.querySelector('.cf-rail__scroll');
         const main = shell.querySelector('#main-content');
         const hasNativeToc = Boolean(
           main?.querySelector('nav[aria-label="On this page"], .toc'),
         );
         if (tocSection && tocList && main && !hasNativeToc) {
-          const headings = Array.from(main.querySelectorAll('h2, h3')).filter(
+          const depth =
+            main.getAttribute('data-cf-rail-toc-depth') === '3'
+              ? 'h2, h3'
+              : 'h2';
+          const headings = Array.from(main.querySelectorAll(depth)).filter(
             (h) =>
               !h.closest('.visually-hidden') &&
               !h.querySelector('a[href]') &&
@@ -165,7 +170,7 @@
           );
           if (headings.length >= 2) {
             const usedIds = new Set();
-            const linksById = new Map();
+            const spyItems = [];
             tocList.textContent = '';
 
             headings.forEach((heading) => {
@@ -182,32 +187,118 @@
                   : 'cf-rail-toc__link';
               li.appendChild(link);
               tocList.appendChild(li);
-              linksById.set(heading.id, link);
+              spyItems.push({ id: heading.id, heading, link });
             });
             tocSection.hidden = false;
 
-            if (typeof IntersectionObserver === 'function') {
-              const setCurrent = (id) => {
-                linksById.forEach((link, key) => {
-                  if (key === id) {
-                    link.setAttribute('aria-current', 'location');
-                  } else {
-                    link.removeAttribute('aria-current');
-                  }
-                });
-              };
-              const io = new IntersectionObserver(
-                (entries) => {
-                  const visible = entries.find((entry) => entry.isIntersecting);
-                  if (visible && visible.target.id) {
-                    setCurrent(visible.target.id);
-                  }
-                },
-                { rootMargin: '-15% 0px -70% 0px', threshold: 0 },
+            let activeId = null;
+            let rafId = 0;
+
+            const keepLinkVisible = (link) => {
+              if (
+                !railScroll ||
+                railScroll.scrollHeight <= railScroll.clientHeight
+              ) {
+                return;
+              }
+              const containerRect = railScroll.getBoundingClientRect();
+              const itemRect = link.getBoundingClientRect();
+              const pad = 20;
+              if (itemRect.top < containerRect.top + pad) {
+                railScroll.scrollTop -= containerRect.top + pad - itemRect.top;
+              } else if (itemRect.bottom > containerRect.bottom - pad) {
+                railScroll.scrollTop +=
+                  itemRect.bottom - (containerRect.bottom - pad);
+              }
+            };
+
+            const setCurrent = (nextId, scrollRail = true) => {
+              if (!nextId || nextId === activeId) {
+                return;
+              }
+              activeId = nextId;
+              let activeLink = null;
+              spyItems.forEach((item) => {
+                if (item.id === activeId) {
+                  item.link.setAttribute('aria-current', 'location');
+                  activeLink = item.link;
+                } else {
+                  item.link.removeAttribute('aria-current');
+                }
+              });
+              if (scrollRail && activeLink) {
+                keepLinkVisible(activeLink);
+              }
+            };
+
+            const getThreshold = () => {
+              const rootStyle = getComputedStyle(document.documentElement);
+              const displace =
+                parseFloat(
+                  rootStyle.getPropertyValue('--drupal-displace-offset-top'),
+                ) || 0;
+              const headerOffset =
+                parseFloat(
+                  rootStyle.getPropertyValue('--cf-header-scroll-padding'),
+                ) || 0;
+              return (
+                displace +
+                headerOffset +
+                Math.min(140, Math.round(window.innerHeight * 0.2))
               );
-              headings.forEach((heading) => io.observe(heading));
-              cleanups.push(() => io.disconnect());
-            }
+            };
+
+            const updateSpy = () => {
+              rafId = 0;
+              const atBottom =
+                window.innerHeight + window.scrollY >=
+                document.documentElement.scrollHeight - 4;
+              if (atBottom) {
+                setCurrent(spyItems[spyItems.length - 1].id);
+                return;
+              }
+              const threshold = getThreshold();
+              let current = spyItems[0].id;
+              for (let i = 0; i < spyItems.length; i += 1) {
+                if (
+                  spyItems[i].heading.getBoundingClientRect().top <= threshold
+                ) {
+                  current = spyItems[i].id;
+                } else {
+                  break;
+                }
+              }
+              setCurrent(current);
+            };
+
+            const scheduleSpy = () => {
+              if (!rafId) {
+                rafId = window.requestAnimationFrame(updateSpy);
+              }
+            };
+
+            const onHashChange = () => {
+              const hashId = window.location.hash.slice(1);
+              if (hashId && spyItems.some((item) => item.id === hashId)) {
+                setCurrent(hashId);
+              }
+              scheduleSpy();
+            };
+
+            window.addEventListener('scroll', scheduleSpy, { passive: true });
+            window.addEventListener('resize', scheduleSpy, { passive: true });
+            window.addEventListener('hashchange', onHashChange);
+
+            cleanups.push(() => {
+              window.removeEventListener('scroll', scheduleSpy);
+              window.removeEventListener('resize', scheduleSpy);
+              window.removeEventListener('hashchange', onHashChange);
+              if (rafId) {
+                window.cancelAnimationFrame(rafId);
+              }
+            });
+
+            updateSpy();
           } else {
             tocSection.hidden = true;
           }
