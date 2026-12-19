@@ -77,6 +77,8 @@ export default [
     files: ['**/*.yml', '**/*.yaml'],
     rules: {
       'yml/indent': ['error', 2],
+      'yml/no-empty-mapping-value': 'off',
+      'yml/plain-scalar': 'off',
       'yml/quotes': ['error', { prefer: 'single', avoidEscape: true }],
     },
   },

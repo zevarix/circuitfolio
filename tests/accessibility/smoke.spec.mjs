@@ -30,7 +30,8 @@ async function assertNoAxeBlockingFindings(page, label) {
   );
   expect(
     blocking,
-    formatViolations(blocking) || `${label} has zero serious/critical axe findings`,
+    formatViolations(blocking) ||
+      `${label} has zero serious/critical axe findings`,
   ).toEqual([]);
 }
 
@@ -121,7 +122,9 @@ for (const route of routes) {
       await page.setViewportSize({ width: 1280, height: 800 });
       await openRoute(page, route);
 
-      const skipLink = page.locator('a.skip-link, a[href="#main-content"]').first();
+      const skipLink = page
+        .locator('a.skip-link, a[href="#main-content"]')
+        .first();
       if ((await skipLink.count()) > 0) {
         await skipLink.focus();
         await expect(skipLink).toBeFocused();
