@@ -230,7 +230,13 @@ jobs:
 
           if [ -d web/themes/custom/circuitfolio/tests/src/Functional ]; then
             ./vendor/bin/phpunit -c web/core/phpunit.xml.dist \
-              web/themes/custom/circuitfolio/tests/src/Functional
+              web/themes/custom/circuitfolio/tests/src/Functional || {
+                echo "=== PHP server log ==="
+                cat /tmp/drupal-phpunit-server.log || true
+                echo "=== Browser output snippet ==="
+                head -n 80 "$BROWSERTEST_OUTPUT_DIRECTORY"/*.html 2>/dev/null || true
+                exit 1
+              }
           fi
 
   accessibility-playwright:
@@ -310,7 +316,7 @@ jobs:
           ln -s "$GITHUB_WORKSPACE" "$BUILD_DIR/web/themes/custom/circuitfolio"
 
           ./vendor/bin/drush site:install minimal \
-            --db-url="sqlite:///tmp/drupal-a11y/db/a11y.sqlite" \
+            --db-url="sqlite://localhost//tmp/drupal-a11y/db/a11y.sqlite" \
             --site-name="Circuitfolio A11y Fixture" \
             --yes
           ./vendor/bin/drush theme:enable coloration circuitfolio --yes
@@ -321,7 +327,6 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          BUILD_DIR="/tmp/drupal-a11y"
 
           sh -c 'cd /tmp/drupal-a11y/web && exec php -S 127.0.0.1:8888 .ht.router.php' \
             > /tmp/drupal-a11y-server.log 2>&1 &
