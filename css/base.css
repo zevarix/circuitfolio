@@ -4,7 +4,7 @@
 @layer subtheme.base {
   html {
     box-sizing: border-box;
-    scroll-padding-top: var(--cf-header-scroll-padding);
+    scroll-padding-top: calc(var(--cf-header-scroll-padding) + var(--drupal-displace-offset-top, 0px));
   }
 
   *,
@@ -34,7 +34,7 @@
     font-weight: 650;
     line-height: 1.25;
     letter-spacing: -0.015em;
-    scroll-margin-top: var(--cf-header-scroll-padding);
+    scroll-margin-top: calc(var(--cf-header-scroll-padding) + var(--drupal-displace-offset-top, 0px));
   }
 
   h1 {

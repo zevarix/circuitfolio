@@ -132,7 +132,10 @@
         const tocSection = shell.querySelector('[data-cf-rail-toc]');
         const tocList = shell.querySelector('[data-cf-rail-toc-list]');
         const main = shell.querySelector('#main-content');
-        if (tocSection && tocList && main) {
+        const hasNativeToc = Boolean(
+          main?.querySelector('nav[aria-label="On this page"], .toc'),
+        );
+        if (tocSection && tocList && main && !hasNativeToc) {
           const headings = Array.from(main.querySelectorAll('h2, h3')).filter(
             (h) => !h.closest('.visually-hidden') && h.textContent.trim(),
           );
@@ -191,10 +194,17 @@
         };
       });
 
-      // 3. Accessible code block copy buttons.
+      // 3. Accessible code block copy buttons (skip when HighlightJS copy owns them).
       const codeBlocks = once('circuitfolio-code-copy', 'main pre', context);
       codeBlocks.forEach((pre, index) => {
-        if (!pre.querySelector('code')) {
+        if (
+          !pre.querySelector('code') ||
+          typeof window.CopyButtonPlugin === 'function' ||
+          pre.closest('.hljs-copy-wrapper') ||
+          pre.querySelector('.hljs-copy-button') ||
+          pre.querySelector('code.hljs') ||
+          pre.hasAttribute('data-cf-no-copy')
+        ) {
           return;
         }
         const wrapper = document.createElement('div');

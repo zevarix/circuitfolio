@@ -16,7 +16,7 @@
   /* Compact sticky mobile instrument bar (< 64rem). */
   .cf-mobile-bar {
     position: sticky;
-    top: 0;
+    top: var(--drupal-displace-offset-top, 0);
     z-index: 40;
     display: flex;
     align-items: center;
@@ -93,7 +93,7 @@
   /* Left instrument rail (slide-over drawer on mobile, sticky rail >= 64rem). */
   .cf-rail {
     position: fixed;
-    top: 0;
+    top: var(--drupal-displace-offset-top, 0);
     bottom: 0;
     left: 0;
     z-index: 50;
@@ -586,9 +586,9 @@
 
     .cf-rail {
       position: sticky;
-      top: 0;
+      top: var(--drupal-displace-offset-top, 0);
       width: var(--cf-rail-width);
-      height: 100dvh;
+      height: calc(100dvh - var(--drupal-displace-offset-top, 0px));
       transform: none;
     }
 
@@ -601,6 +601,22 @@
       padding-inline-start: var(--cf-space-5);
       border-top: 0;
       border-left: 1px solid var(--line);
+    }
+  }
+
+  @media (scripting: none) and (width < 64rem) {
+    .cf-drawer-toggle,
+    .cf-rail__close,
+    .cf-drawer-backdrop {
+      display: none;
+    }
+
+    .cf-rail {
+      position: static;
+      width: auto;
+      transform: none;
+      border-right: 0;
+      border-bottom: 1px solid var(--side-line);
     }
   }
 

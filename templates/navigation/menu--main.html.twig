@@ -13,12 +13,17 @@
   {% if items %}
     <ul{{ menu_level == 0 ? attributes.addClass('cf-rail-menu') : create_attribute().addClass('cf-rail-menu', 'cf-rail-menu--nested') }}>
       {% for item in items %}
+        {% set fragment = item.url.getOption('fragment') %}
         {% set link_attributes = create_attribute().addClass('cf-rail-menu__link') %}
-        {% if item.in_active_trail %}
+        {% if item.in_active_trail and not fragment %}
           {% set link_attributes = link_attributes.addClass('is-active') %}
         {% endif %}
         <li{{ item.attributes.addClass('cf-rail-menu__item') }}>
-          {{ link(item.title, item.url, link_attributes) }}
+          {% if fragment %}
+            <a{{ link_attributes }} href="{{ item.url }}">{{ item.title }}</a>
+          {% else %}
+            {{ link(item.title, item.url, link_attributes) }}
+          {% endif %}
           {% if item.below %}
             {{ menus.menu_links(item.below, attributes, menu_level + 1) }}
           {% endif %}

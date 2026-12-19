@@ -22,7 +22,7 @@
  */
 #}
 <div class="cf-shell">
-  <div class="cf-mobile-bar">
+  <div class="cf-mobile-bar" data-site-header>
     <a class="cf-mobile-bar__brand" href="{{ path('<front>') }}">
       {{ circuitfolio_site_name|default('Circuitfolio') }}
     </a>
@@ -71,7 +71,7 @@
       {% if page.primary_navigation %}
         <div class="cf-rail__section">
           <p class="cf-rail__label" id="cf-primary-nav-label">{{ 'Index'|t }}</p>
-          <nav aria-labelledby="cf-primary-nav-label">
+          <nav aria-labelledby="cf-primary-nav-label" data-nav>
             {{ page.primary_navigation }}
           </nav>
         </div>
