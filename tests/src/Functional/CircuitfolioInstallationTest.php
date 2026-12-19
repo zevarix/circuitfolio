@@ -9,7 +9,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
- * Verifies Circuitfolio 2.0 installs cleanly on Coloration with Concept B UI.
+ * Verifies Circuitfolio installs cleanly on Coloration with Workbench UI.
  */
 #[Group('circuitfolio')]
 #[RunTestsInSeparateProcesses]

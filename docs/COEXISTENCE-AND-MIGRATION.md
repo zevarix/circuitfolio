@@ -1,8 +1,8 @@
 # Coexistence and Migration Plan (`zevarix/peder` Proving Ground)
 
-This document defines how **Circuitfolio 2.0** (`drupal/circuitfolio:^2.0`)
+This document defines how **Circuitfolio 1.0** (`drupal/circuitfolio:^1.0`)
 and **Coloration** (`drupal/coloration:^1.0`) are proved on `zevarix/peder`
-(`pederklockmann.com`) alongside existing **Circuitfolio 1.0** without
+(`pederklockmann.com`) alongside the legacy private custom theme without
 disrupting production, weakening repository governance, or leaking site-specific
 assumptions into public Drupal.org packages.
 
@@ -18,19 +18,19 @@ assumptions into public Drupal.org packages.
      `drupal/circuitfolio` via Composer `path` repositories (local Lando) or
      GitHub `vcs` repositories (`develop`/`staging` CI).
    - Post-publication (`M4+`): switch cleanly to standard `packages.drupal.org`
-     constraints (`"drupal/coloration": "^1.0"`, `"drupal/circuitfolio": "^2.0"`).
+     constraints (`"drupal/coloration": "^1.0"`, `"drupal/circuitfolio": "^1.0"`).
 3. **Zero collision with `zevarix/peder`'s Sass asset pipeline:**
    - `scripts/custom-assets.mjs` only polices `web/themes/custom/` and
      `web/modules/custom/`.
-   - Because both Coloration and Circuitfolio 2.0 ship native modern CSS under
+   - Because both Coloration and Circuitfolio ship native modern CSS under
      `web/themes/contrib/` with zero Sass compilation step, `npm run verify:css`
      and hosted exact-SHA asset materialization require **zero changes** during
      coexistence!
 4. **Strict site-layer separation:**
-   - Circuitfolio 1.0 contains ~53 `zevarix/peder`-coupled Twig templates and
+   - The legacy private theme contained ~53 `zevarix/peder`-coupled Twig templates and
      `ThemeHooks.php` bindings (`portfolio_page`, `developer_journal`,
      `tutorial`, `resume_variant`, `<PK/>` branding).
-   - Circuitfolio 2.0 stays 100% site-agnostic. Any `zevarix/peder`-specific
+   - Public Circuitfolio stays 100% site-agnostic. Any `zevarix/peder`-specific
      field/View/Paragraph mappings live in `zevarix/peder`'s `config/sync/`
      display modes, custom modules (`resume_content`, `developer_journal`), or
      a thin site-owned sub-subtheme (`web/themes/custom/peder_folio` with
@@ -49,28 +49,28 @@ name `circuitfolio` (`web/themes/custom/circuitfolio` silently shadows
   Install `drupal/coloration` into `web/themes/contrib/coloration` first while
   `web/themes/custom/circuitfolio` remains the active default theme on
   `develop`, `staging`, and `main`. Zero machine-name conflict.
-- **Stage 2 — Branch-isolated Circuitfolio 2.0 cutover on `develop` → `staging`:**
+- **Stage 2: Branch-isolated Circuitfolio cutover on `develop` -> `staging`:**
   On the migration feature branch targeting `develop`, replace
   `web/themes/custom/circuitfolio` with Composer-managed
-  `web/themes/contrib/circuitfolio` (`drupal/circuitfolio:^2.0`) plus the thin
+  `web/themes/contrib/circuitfolio` (`drupal/circuitfolio:^1.0`) plus the thin
   `peder_folio` site adapter (if needed), while **`main` remains completely
-  untouched on Circuitfolio 1.0**.
+  untouched on the legacy custom theme**.
 - Because `zevarix/peder` enforces strict `PR -> develop -> staging -> main`
   isolation, `dev.pederklockmann.com` and `stage.pederklockmann.com` prove
-  Circuitfolio 2.0 end-to-end against real content while production
-  `pederklockmann.com` continues running Circuitfolio 1.0 undisturbed.
+  Circuitfolio end-to-end against real content while production
+  `pederklockmann.com` continues running undisturbed.
 
 
 ## 3. 1:1 Block placement mapping (`config/sync/block.block.*.yml`)
 
-Circuitfolio 2.0 preserves **all 6** Circuitfolio 1.0 region machine names
+Circuitfolio preserves **all 6** legacy region machine names
 (`branding`, `primary_navigation`, `highlighted`, `help`, `content`, `footer`)
 alongside standard collapsible community regions (`utility`, `breadcrumb`,
 `hero`, `sidebar_first`, `sidebar_second`, `footer_bottom`).
 
 Every existing `zevarix/peder` block maps 1:1 with zero region-mismatch churn:
 
-| Circuitfolio 1.0 Block Config | Plugin | Preserved Region | Target Block Config (Direct `circuitfolio` 2.0 / `peder_folio`) | Notes |
+| Legacy Block Config | Plugin | Preserved Region | Target Block Config (Direct `circuitfolio` 1.0 / `peder_folio`) | Notes |
 | --- | --- | --- | --- | --- |
 | `block.block.circuitfolio_site_branding.yml` | `system_branding_block` | `branding` | Same ID (or `peder_folio_site_branding`) | `use_site_name: true`, `use_site_logo: false` |
 | `block.block.circuitfolio_main_menu.yml` | `system_menu_block:main` | `primary_navigation` | Same ID (or `peder_folio_main_menu`) | Reuses `main` menu (`level: 1`, `depth: 2`, `expand_all_items: true`) |
@@ -83,8 +83,8 @@ Every existing `zevarix/peder` block maps 1:1 with zero region-mismatch churn:
 > **Region alignment note:** `drupal/coloration` uses neutral base region names
 > (`header`, `primary_menu`, etc.), while `circuitfolio.info.yml` deliberately
 > declares `branding` and `primary_navigation` so Circuitfolio 1.0 block
-> placements remain 1:1 compatible. Circuitfolio 2.0's `page.html.twig` (authored
-> after Phase 2 visual approval) renders all 12 declared regions and collapses
+> placements remain 1:1 compatible. Circuitfolio's `page.html.twig`
+> renders all 12 declared regions and collapses
 > unused regions cleanly without empty wrapper markup.
 
 

@@ -1,12 +1,13 @@
 /**
  * @file
- * Circuitfolio 2.0 Precision Workbench interactive behaviors.
+ * Circuitfolio Precision Workbench interactive behaviors.
  *
  * Provides:
  * - Accessible mobile slide-over rail drawer (Escape, backdrop, focus return).
  * - Dynamic sticky-bar scroll-padding synchronization (WCAG 2.4.11).
  * - Contextual document outline & section spy in the persistent rail.
  * - Accessible code-block copy buttons with polite Drupal.announce() feedback.
+ * - Keyboard-accessible scrollable wrappers for wide data tables.
  */
 ((Drupal, once) => {
   const DESKTOP_QUERY = '(min-width: 64rem)';
@@ -364,6 +365,49 @@
         });
         wrapper.insertBefore(button, pre);
       });
+
+      // 4. Keyboard-accessible scrollable wrappers for wide tables.
+      const tables = once('circuitfolio-table-scroll', 'main table', context);
+      tables.forEach((table) => {
+        if (
+          table.closest(
+            '.cf-table-wrap, .journal-table-wrap, .tabledrag-processed, form',
+          ) ||
+          table.hasAttribute('data-cf-no-scroll-wrap')
+        ) {
+          return;
+        }
+        const wrap = document.createElement('div');
+        wrap.className = 'cf-table-wrap';
+        table.parentNode.insertBefore(wrap, table);
+        wrap.appendChild(table);
+
+        const captionText = table.querySelector('caption')?.textContent?.trim();
+        const label = captionText
+          ? Drupal.t('Scrollable table: @caption', { '@caption': captionText })
+          : Drupal.t('Scrollable data table');
+
+        const syncScrollable = () => {
+          const overflows = wrap.scrollWidth > wrap.clientWidth + 1;
+          if (overflows) {
+            wrap.setAttribute('tabindex', '0');
+            wrap.setAttribute('role', 'region');
+            wrap.setAttribute('aria-label', label);
+          } else {
+            wrap.removeAttribute('tabindex');
+            wrap.removeAttribute('role');
+            wrap.removeAttribute('aria-label');
+          }
+        };
+
+        syncScrollable();
+        if (typeof window.ResizeObserver === 'function') {
+          const observer = new window.ResizeObserver(syncScrollable);
+          observer.observe(wrap);
+          observer.observe(table);
+          wrap._cfCleanup = () => observer.disconnect();
+        }
+      });
     },
 
     detach(context, settings, trigger) {
@@ -374,14 +418,15 @@
       if (!root || typeof root.querySelectorAll !== 'function') {
         return;
       }
-      root.querySelectorAll('.cf-shell').forEach((shell) => {
-        if (typeof shell._cfCleanup === 'function') {
-          shell._cfCleanup();
-          delete shell._cfCleanup;
+      root.querySelectorAll('.cf-shell, .cf-table-wrap').forEach((node) => {
+        if (typeof node._cfCleanup === 'function') {
+          node._cfCleanup();
+          delete node._cfCleanup;
         }
       });
       once.remove('circuitfolio-shell', '.cf-shell', context);
       once.remove('circuitfolio-code-copy', 'main pre', context);
+      once.remove('circuitfolio-table-scroll', 'main table', context);
     },
   };
 })(Drupal, once);

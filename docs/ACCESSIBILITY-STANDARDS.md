@@ -1,6 +1,6 @@
 # Accessibility Standards for `drupal/circuitfolio`
 
-Accessibility is a required engineering quality for Circuitfolio 2.0, not an
+Accessibility is a required engineering quality for Circuitfolio, not an
 optional visual polish pass. This contract retains every standard established
 on `zevarix/peder` that exceeds Drupal.org's default CI baseline and applies
 to all public UI, responsive states, palette modes, and theme authoring UI.

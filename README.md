@@ -5,8 +5,8 @@ Drupal `^11.4 || ^12`, built as a subtheme of [Coloration](https://www.drupal.or
 and powered by the open [Zevarix Themes](https://github.com/zevarix/themes)
 20+12 color-token specification.
 
-> **Visual System:** Circuitfolio `2.0.x` implements the **Precision Workbench**
-> architecture (Concept B): a persistent `272px` `--sidebar*` identity,
+> **Visual System:** Circuitfolio `1.0.x` implements the **Precision Workbench**
+> architecture: a persistent `272px` `--sidebar*` identity,
 > navigation, contextual outline, and docked appearance bench rail on desktop
 > collapsing cleanly to a sticky top bar and accessible slide-over drawer on
 > mobile, paired with bundled **Drafting Vellum** (`drafting-vellum`) and
@@ -15,9 +15,9 @@ and powered by the open [Zevarix Themes](https://github.com/zevarix/themes)
 
 ## Introduction
 
-Circuitfolio `2.0.x` is the publicly distributable evolution of the private
-Circuitfolio `1.x` theme originally created for `pederklockmann.com`. Key
-architectural properties:
+Circuitfolio `1.0.x` is the first public, community-distributable release of
+the Circuitfolio theme, distilled from production use on `pederklockmann.com`.
+Key architectural properties:
 
 - **Zero build step on install:** Authors native modern CSS (`@layer`, CSS
   custom properties, nesting, logical properties) directly in `css/` so site
@@ -48,7 +48,7 @@ Install with Composer so both `drupal/circuitfolio` and `drupal/coloration`
 are placed into `web/themes/contrib/`:
 
 ```sh
-composer require drupal/circuitfolio:^2.0
+composer require drupal/circuitfolio:^1.0
 ```
 
 Enable the theme and set it as default via Drush or `/admin/appearance`:
@@ -92,15 +92,15 @@ A11Y_BASE_URL=http://127.0.0.1:8888 ./scripts/validate-local.sh --with-a11y
 
 Individual tool commands:
 
-- `composer validate --strict` — Composer manifest validation
-- `composer check:php` / `composer fix:php` — PHPCS (`Drupal`, `DrupalPractice`)
-- `composer stan` — PHPStan Level 6 (`phpstan-drupal` + deprecation rules)
-- `composer check:twig` — Twig coding standards (`twig-cs-fixer`)
-- `composer test:unit` — PHPUnit unit suite
-- `npm run lint:js` & `npm run lint:yaml` — ESLint v9 flat config (JS + YAML)
-- `npm run lint:css` — Stylelint (`stylelint-config-standard` + `stylelint-order`)
-- `npm run lint:spell` — CSpell (synced with `.gitlab-ci.yml` `_CSPELL_WORDS`)
-- `npm run test:a11y` — Playwright + `@axe-core/playwright` WCAG 2.2 AA gate
+- `composer validate --strict`: Composer manifest validation
+- `composer check:php` / `composer fix:php`: PHPCS (`Drupal`, `DrupalPractice`)
+- `composer stan`: PHPStan Level 6 (`phpstan-drupal` + deprecation rules)
+- `composer check:twig`: Twig coding standards (`twig-cs-fixer`)
+- `composer test:unit`: PHPUnit unit suite
+- `npm run lint:js` & `npm run lint:yaml`: ESLint v9 flat config (JS + YAML)
+- `npm run lint:css`: Stylelint (`stylelint-config-standard` + `stylelint-order`)
+- `npm run lint:spell`: CSpell (synced with `.gitlab-ci.yml` `_CSPELL_WORDS`)
+- `npm run test:a11y`: Playwright + `@axe-core/playwright` WCAG 2.2 AA gate
 
 > **Pre-release `drupal/coloration` resolution in CI:** Until
 > `drupal/coloration` `1.0.0-alpha1` is tagged on `packages.drupal.org/8`,
@@ -113,13 +113,13 @@ Individual tool commands:
 
 ## Documentation
 
-- [Engineering Standards](docs/ENGINEERING-STANDARDS.md) — Drupal 11.4+/12
+- [Engineering Standards](docs/ENGINEERING-STANDARDS.md): Drupal 11.4+/12
   architecture, coding rules, and Local / GitHub / Drupal.org CI parity.
-- [Accessibility Standards](docs/ACCESSIBILITY-STANDARDS.md) — WCAG 2.2 Level
+- [Accessibility Standards](docs/ACCESSIBILITY-STANDARDS.md): WCAG 2.2 Level
   AA and ATAG 2.0 requirements, contrast rules, and test evidence.
-- [Coexistence and Migration Plan](docs/COEXISTENCE-AND-MIGRATION.md) —
-  Proving-ground coexistence on `zevarix/peder` alongside Circuitfolio 1.0,
-  1:1 block mapping, rollback, and Peder-only production activation.
+- [Coexistence and Migration Plan](docs/COEXISTENCE-AND-MIGRATION.md):
+  Proving-ground coexistence on `zevarix/peder` alongside the legacy private
+  theme, 1:1 block mapping, rollback, and Peder-only production activation.
 
 
 ## Licensing and credits

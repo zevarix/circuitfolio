@@ -1,6 +1,6 @@
 # Engineering Standards for `drupal/circuitfolio`
 
-This document defines the engineering contract for **Circuitfolio 2.0**
+This document defines the engineering contract for **Circuitfolio**
 (`drupal/circuitfolio`). It distills the engineering standards established on
 `zevarix/peder` and harmonizes them with official Drupal.org contributed theme
 coding and GitLab CI standards. Every human-authored and agent-authored change

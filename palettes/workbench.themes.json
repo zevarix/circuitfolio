@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "name": "circuitfolio-workbench-colorations",
-  "description": "Default Precision Workbench palettes for Circuitfolio 2.0: blueprint Drafting Vellum and anodized Titanium Caliper.",
+  "description": "Default Precision Workbench palettes for Circuitfolio: blueprint Drafting Vellum and anodized Titanium Caliper.",
   "defaultColoration": "drafting-vellum",
   "defaultTheme": "light",
   "semantic": {
