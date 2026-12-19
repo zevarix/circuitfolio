@@ -1,0 +1,32 @@
+{#
+/**
+ * @file
+ * Semantic status messages template using Zevarix status tokens + labels.
+ */
+#}
+{% for type, messages in message_list %}
+  {%
+    set classes = [
+      'cf-messages',
+      'cf-messages--' ~ type,
+    ]
+  %}
+  <div
+    role="{{ type == 'error' ? 'alert' : 'status' }}"
+    aria-label="{{ status_headings[type] }}"
+    {{ attributes.addClass(classes)|without('role', 'aria-label') }}
+  >
+    {% if status_headings[type] %}
+      <h2 class="cf-messages__heading">{{ status_headings[type] }}</h2>
+    {% endif %}
+    {% if messages|length > 1 %}
+      <ul class="cf-messages__list">
+        {% for message in messages %}
+          <li>{{ message }}</li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p>{{ messages|first }}</p>
+    {% endif %}
+  </div>
+{% endfor %}

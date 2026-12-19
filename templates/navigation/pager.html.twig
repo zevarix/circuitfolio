@@ -1,0 +1,40 @@
+{#
+/**
+ * @file
+ * Accessible bordered pagination slots for Circuitfolio 2.0.
+ */
+#}
+{% if items %}
+  <nav class="cf-pager" aria-label="{{ 'Pagination'|t }}">
+    <ul class="cf-pager__items">
+      {% if items.previous %}
+        <li class="cf-pager__item">
+          <a class="cf-pager__link" href="{{ items.previous.href }}" rel="prev"{{ items.previous.attributes|without('href', 'title', 'rel') }}>
+            {{ items.previous.text|default('Previous'|t) }}
+          </a>
+        </li>
+      {% endif %}
+
+      {% for key, item in items.pages %}
+        <li class="cf-pager__item{{ current == key ? ' cf-pager__item--active' : '' }}">
+          <a
+            class="cf-pager__link"
+            href="{{ item.href }}"
+            {% if current == key %}aria-current="page"{% endif %}
+            {{ item.attributes|without('href', 'title') }}
+          >
+            {{ key }}
+          </a>
+        </li>
+      {% endfor %}
+
+      {% if items.next %}
+        <li class="cf-pager__item">
+          <a class="cf-pager__link" href="{{ items.next.href }}" rel="next"{{ items.next.attributes|without('href', 'title', 'rel') }}>
+            {{ items.next.text|default('Next'|t) }}
+          </a>
+        </li>
+      {% endif %}
+    </ul>
+  </nav>
+{% endif %}

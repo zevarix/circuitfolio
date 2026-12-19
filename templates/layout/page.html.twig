@@ -1,0 +1,170 @@
+{#
+/**
+ * @file
+ * Circuitfolio 2.0 Precision Instrument / Architectural Workbench page layout.
+ *
+ * Regions:
+ * - page.branding: Site identity plate in the persistent rail header.
+ * - page.primary_navigation: Primary navigation links inside the rail.
+ * - page.utility: Compact utility actions in the top status bar.
+ * - page.breadcrumb: Coordinate path breadcrumb in the top status bar.
+ * - page.highlighted: Status messages and important notices.
+ * - page.help: Dynamic administrative help text.
+ * - page.hero: Optional page header / intro band.
+ * - page.content: Main drafting workspace content.
+ * - page.sidebar_first: Secondary rail widgets above the appearance bench.
+ * - page.sidebar_second: Optional companion column beside main content.
+ * - page.footer: Primary footer region.
+ * - page.footer_bottom: Colophon / secondary footer strip.
+ *
+ * Coloration variables:
+ * - coloration_switcher: Render array for coloration:appearance-switcher SDC.
+ */
+#}
+<div class="cf-shell">
+  <div class="cf-mobile-bar">
+    <a class="cf-mobile-bar__brand" href="{{ path('<front>') }}">
+      {{ circuitfolio_site_name|default('Circuitfolio') }}
+    </a>
+    <button
+      type="button"
+      class="cf-drawer-toggle"
+      aria-controls="cf-rail"
+      aria-expanded="false"
+      data-cf-drawer-open
+    >
+      {{ 'Menu'|t }}
+    </button>
+  </div>
+
+  <div class="cf-drawer-backdrop" data-cf-drawer-backdrop data-visible="false" aria-hidden="true"></div>
+
+  <aside id="cf-rail" class="cf-rail" aria-label="{{ 'Site workbench navigation'|t }}" data-drawer-open="false">
+    <header class="cf-rail__header">
+      {% if page.branding %}
+        {{ page.branding }}
+      {% else %}
+        <div class="cf-brand">
+          <span class="cf-brand__mark" aria-hidden="true">{{ circuitfolio_site_name|default('CF')|slice(0, 2)|upper }}</span>
+          <div class="cf-brand__text">
+            <a class="cf-brand__name" href="{{ path('<front>') }}">
+              {{ circuitfolio_site_name|default('Circuitfolio') }}
+            </a>
+            {% if circuitfolio_site_slogan %}
+              <span class="cf-brand__slogan">{{ circuitfolio_site_slogan }}</span>
+            {% endif %}
+          </div>
+        </div>
+      {% endif %}
+
+      <button
+        type="button"
+        class="cf-rail__close"
+        aria-label="{{ 'Close navigation drawer'|t }}"
+        data-cf-drawer-close
+      >
+        {{ 'Close'|t }}
+      </button>
+    </header>
+
+    <div class="cf-rail__scroll">
+      {% if page.primary_navigation %}
+        <div class="cf-rail__section">
+          <p class="cf-rail__label" id="cf-primary-nav-label">{{ 'Index'|t }}</p>
+          <nav aria-labelledby="cf-primary-nav-label">
+            {{ page.primary_navigation }}
+          </nav>
+        </div>
+      {% endif %}
+
+      <div class="cf-rail__section cf-rail-toc" data-cf-rail-toc hidden>
+        <p class="cf-rail__label" id="cf-toc-label">{{ 'On this page'|t }}</p>
+        <nav aria-labelledby="cf-toc-label">
+          <ul class="cf-rail-toc__list" data-cf-rail-toc-list></ul>
+        </nav>
+      </div>
+
+      {% if page.sidebar_first %}
+        <div class="cf-rail__section">
+          {{ page.sidebar_first }}
+        </div>
+      {% endif %}
+    </div>
+
+    {% if coloration_switcher %}
+      <div class="cf-rail-bench">
+        {{ coloration_switcher }}
+      </div>
+    {% endif %}
+  </aside>
+
+  <div class="cf-workspace">
+    {% if page.breadcrumb or page.utility %}
+      <div class="cf-status-bar">
+        {% if page.breadcrumb %}
+          <div class="cf-status-bar__breadcrumb">
+            {{ page.breadcrumb }}
+          </div>
+        {% endif %}
+        {% if page.utility %}
+          <div class="cf-status-bar__utility">
+            {{ page.utility }}
+          </div>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    {% if page.hero %}
+      <section class="cf-hero" aria-label="{{ 'Page header'|t }}">
+        <div class="cf-hero__inner">
+          {{ page.hero }}
+        </div>
+      </section>
+    {% endif %}
+
+    <div class="cf-canvas">
+      <div class="cf-canvas__inner">
+        {% if page.highlighted %}
+          <div class="cf-highlighted">
+            {{ page.highlighted }}
+          </div>
+        {% endif %}
+
+        {% if page.help %}
+          <div class="cf-help">
+            {{ page.help }}
+          </div>
+        {% endif %}
+
+        <div class="cf-canvas__grid{{ page.sidebar_second ? ' cf-canvas__grid--with-aside' : '' }}">
+          <main id="main-content" tabindex="-1" class="cf-main">
+            {{ page.content }}
+          </main>
+
+          {% if page.sidebar_second %}
+            <aside class="cf-aside" aria-label="{{ 'Supplementary information'|t }}">
+              {{ page.sidebar_second }}
+            </aside>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    {% if page.footer or page.footer_bottom %}
+      <footer class="cf-footer">
+        <div class="cf-footer__inner">
+          {% if page.footer %}
+            <div class="cf-footer__main">
+              {{ page.footer }}
+            </div>
+          {% endif %}
+          {% if page.footer_bottom %}
+            <div class="cf-footer__bottom">
+              {{ page.footer_bottom }}
+            </div>
+          {% endif %}
+        </div>
+      </footer>
+    {% endif %}
+  </div>
+</div>

@@ -1,13 +1,42 @@
 /*
- * Circuitfolio 2.0 — Subtheme token layer placeholder.
+ * Circuitfolio 2.0 — Precision Workbench design tokens.
  *
  * Consumes Coloration / Zevarix Themes custom properties (--ground, --card,
  * --panel, --ink, --ink-2, --ink-3, --line, --line-2, --sidebar, --sidebar-2,
  * --sidebar-text, --side-ink, --side-strong, --side-dim, --side-line, --track,
  * --switch-off-bg, --on-ink, --ink-hover, --detail, --pop-*, 12 semantic
  * status tokens, and --accent / --accent-hover / --accent-soft).
- *
- * Visual design tokens (typography, spacing, radii) will be authored here
- * after Phase 2 concept approval. Native modern CSS only — no build step.
  */
 @layer subtheme.tokens, subtheme.base, subtheme.components, subtheme.overrides;
+
+@layer subtheme.tokens {
+  :root {
+    --cf-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, system-ui, sans-serif;
+    --cf-font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+    --cf-space-1: 0.25rem;
+    --cf-space-2: 0.5rem;
+    --cf-space-3: 0.75rem;
+    --cf-space-4: 1rem;
+    --cf-space-5: 1.5rem;
+    --cf-space-6: 2rem;
+    --cf-space-7: 3rem;
+    --cf-space-8: 4rem;
+    --cf-rail-width: 17rem;
+    --cf-mobile-bar-height: 3.5rem;
+    --cf-header-scroll-padding: 4.5rem;
+    --cf-measure: 68ch;
+    --cf-content-max: 70rem;
+    --cf-radius-xs: 2px;
+    --cf-radius-sm: 4px;
+    --cf-radius-md: 6px;
+    --cf-transition-fast: 140ms ease;
+    --cf-transition-drawer: 200ms ease;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :root {
+      --cf-transition-fast: 0ms linear;
+      --cf-transition-drawer: 0ms linear;
+    }
+  }
+}

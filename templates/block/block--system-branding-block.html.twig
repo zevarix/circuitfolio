@@ -1,0 +1,24 @@
+{#
+/**
+ * @file
+ * Flexible site identity plate inside the persistent Workbench rail.
+ */
+#}
+<div{{ attributes.addClass('cf-brand') }}>
+  {% if site_logo %}
+    <a class="cf-brand__logo" href="{{ path('<front>') }}" rel="home">
+      <img src="{{ site_logo }}" alt="{{ 'Home'|t }}">
+    </a>
+  {% elseif site_name %}
+    <span class="cf-brand__mark" aria-hidden="true">{{ site_name|slice(0, 2)|upper }}</span>
+  {% endif %}
+
+  <div class="cf-brand__text">
+    {% if site_name %}
+      <a class="cf-brand__name" href="{{ path('<front>') }}" rel="home">{{ site_name }}</a>
+    {% endif %}
+    {% if site_slogan %}
+      <span class="cf-brand__slogan">{{ site_slogan }}</span>
+    {% endif %}
+  </div>
+</div>

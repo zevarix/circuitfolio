@@ -204,5 +204,41 @@ for (const route of routes) {
       await openRoute(page, route);
       await assertNoHorizontalOverflow(page, `${route} with reduced-motion`);
     });
+
+    test('supports live palette switching, mode toggles, and mobile drawer keyboard escape', async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await openRoute(page, route);
+
+      const drawerBtn = page.locator('[data-cf-drawer-open]');
+      await expect(drawerBtn).toBeVisible();
+      await drawerBtn.click();
+      await expect(page.locator('#cf-rail')).toHaveAttribute(
+        'data-drawer-open',
+        'true',
+      );
+
+      // Switch palette inside docked bench.
+      const paletteSelect = page.locator('[data-zevarix-palette-select]');
+      await expect(paletteSelect).toBeVisible();
+      await paletteSelect.selectOption('titanium-caliper');
+      await expect(page.locator('html')).toHaveAttribute(
+        'data-coloration',
+        'titanium-caliper',
+      );
+
+      // Switch appearance mode to dark inside docked bench.
+      await page.locator('[data-zevarix-mode="dark"]').click();
+      await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+
+      // Escape closes drawer and restores focus to trigger.
+      await page.keyboard.press('Escape');
+      await expect(page.locator('#cf-rail')).toHaveAttribute(
+        'data-drawer-open',
+        'false',
+      );
+      await expect(drawerBtn).toBeFocused();
+    });
   });
 }

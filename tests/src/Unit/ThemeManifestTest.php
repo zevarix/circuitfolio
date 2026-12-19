@@ -65,6 +65,9 @@ final class ThemeManifestTest extends TestCase {
           $this->assertFileExists($this->themeRoot() . '/' . $relative_path);
         }
       }
+      foreach (array_keys($definition['js'] ?? []) as $relative_path) {
+        $this->assertFileExists($this->themeRoot() . '/' . $relative_path);
+      }
     }
   }
 

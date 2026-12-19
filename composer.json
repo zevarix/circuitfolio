@@ -48,8 +48,12 @@
   },
   "config": {
     "allow-plugins": {
+      "composer/installers": true,
       "dealerdirect/phpcodesniffer-composer-installer": true,
-      "phpstan/extension-installer": true
+      "php-http/discovery": false,
+      "phpstan/extension-installer": true,
+      "symfony/runtime": false,
+      "tbachert/spi": false
     },
     "sort-packages": true
   },

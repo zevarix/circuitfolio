@@ -1,7 +1,89 @@
 /*
- * Circuitfolio 2.0 — Appearance switcher override placeholder.
+ * Circuitfolio 2.0 — Appearance control bench styling on --sidebar* rail.
  *
- * Optional subtheme overrides for the Coloration appearance switcher component
- * will be authored here after Phase 2 visual design approval.
+ * Uses --side-dim for interactive control borders so UI boundary contrast
+ * remains >= 3:1 across arbitrary Zevarix Themes palettes (including palettes
+ * whose decorative --side-line is subtle against --sidebar).
  */
-@layer subtheme.overrides;
+@layer subtheme.overrides {
+  .cf-rail-bench .coloration-switcher {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--cf-space-3);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    color: var(--sidebar-text);
+    background-color: transparent;
+  }
+
+  .cf-rail-bench .coloration-switcher__modes {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2px;
+    padding: 2px;
+    border: 1px solid var(--side-dim);
+    border-radius: var(--cf-radius-sm);
+    background-color: var(--sidebar-2);
+  }
+
+  .cf-rail-bench .coloration-switcher__mode-btn {
+    min-height: 2.25rem;
+    padding: 0.3rem 0.4rem;
+    border: 1px solid transparent;
+    border-radius: var(--cf-radius-xs);
+    color: var(--side-ink);
+    background-color: transparent;
+    font-family: var(--cf-font-mono);
+    font-size: 0.74rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .cf-rail-bench .coloration-switcher__mode-btn:hover {
+    color: var(--side-strong);
+  }
+
+  .cf-rail-bench .coloration-switcher__mode-btn[aria-pressed='true'] {
+    border-color: var(--side-strong);
+    color: var(--sidebar);
+    background-color: var(--side-strong);
+    font-weight: 700;
+  }
+
+  .cf-rail-bench .coloration-switcher__palette {
+    display: flex;
+    flex-direction: column;
+    gap: var(--cf-space-1);
+  }
+
+  .cf-rail-bench .coloration-switcher__label {
+    margin: 0;
+    color: var(--side-dim);
+    font-family: var(--cf-font-mono);
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .cf-rail-bench .coloration-switcher__select {
+    width: 100%;
+    min-height: 2.4rem;
+    padding: 0.35rem 0.55rem;
+    border: 1px solid var(--side-dim);
+    border-radius: var(--cf-radius-sm);
+    color: var(--side-strong);
+    background-color: var(--sidebar-2);
+    font-family: var(--cf-font-mono);
+    font-size: 0.8rem;
+  }
+
+  @media (forced-colors: active) {
+    .cf-rail-bench .coloration-switcher__mode-btn[aria-pressed='true'] {
+      border: 2px solid Highlight;
+      outline: 2px solid Highlight;
+    }
+  }
+}

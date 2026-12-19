@@ -5,12 +5,12 @@ Drupal `^11.4 || ^12`, built as a subtheme of [Coloration](https://www.drupal.or
 and powered by the open [Zevarix Themes](https://github.com/zevarix/themes)
 20+12 color-token specification.
 
-> **Scaffolding status:** This repository currently contains the
-> design-independent technical scaffolding, configuration schema inheritance,
-> CI parity pipeline, accessibility smoke harness, and engineering contracts
-> for Circuitfolio `2.0.x`. Visual styling, Twig layout templates, and custom
-> subtheme palettes will be added once the Phase 2 visual design concept is
-> approved.
+> **Visual System:** Circuitfolio `2.0.x` implements the **Precision Workbench**
+> architecture (Concept B): a persistent `272px` `--sidebar*` identity,
+> navigation, contextual outline, and docked appearance bench rail on desktop
+> collapsing cleanly to a sticky top bar and accessible slide-over drawer on
+> mobile, paired with bundled **Drafting Vellum** (`drafting-vellum`) and
+> **Titanium Caliper** (`titanium-caliper`) palettes.
 
 
 ## Introduction

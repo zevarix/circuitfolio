@@ -1,0 +1,21 @@
+{#
+/**
+ * @file
+ * Coordinate path breadcrumb template for the Workbench status bar.
+ */
+#}
+{% if breadcrumb %}
+  <nav class="cf-breadcrumb" aria-label="{{ 'Breadcrumb'|t }}">
+    <ol>
+      {% for item in breadcrumb %}
+        <li>
+          {% if item.url %}
+            <a href="{{ item.url }}">{{ item.text }}</a>
+          {% else %}
+            <span aria-current="page">{{ item.text }}</span>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ol>
+  </nav>
+{% endif %}

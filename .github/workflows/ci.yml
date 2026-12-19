@@ -124,16 +124,20 @@ jobs:
   phpunit-matrix:
     name: PHPUnit (PHP ${{ matrix.php }} / Drupal ${{ matrix.drupal }})
     runs-on: ubuntu-latest
+    continue-on-error: ${{ matrix.experimental }}
     strategy:
       fail-fast: false
       matrix:
         include:
           - php: '8.3'
             drupal: '^11.4'
+            experimental: false
           - php: '8.5'
             drupal: '^11.5'
+            experimental: false
           - php: '8.5'
             drupal: '^12.0@dev'
+            experimental: true
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -164,6 +168,11 @@ jobs:
           composer config prefer-stable true
           composer config allow-plugins.composer/installers true
           composer config allow-plugins.drupal/core-composer-scaffold true
+          composer config allow-plugins.dealerdirect/phpcodesniffer-composer-installer true
+          composer config allow-plugins.phpstan/extension-installer true
+          composer config allow-plugins.php-http/discovery false
+          composer config allow-plugins.symfony/runtime false
+          composer config allow-plugins.tbachert/spi false
           composer config repositories.drupal composer https://packages.drupal.org/8
           composer config extra.drupal-scaffold.locations.web-root "web/"
           composer config --json extra.installer-paths '{
@@ -266,6 +275,11 @@ jobs:
           composer config prefer-stable true
           composer config allow-plugins.composer/installers true
           composer config allow-plugins.drupal/core-composer-scaffold true
+          composer config allow-plugins.dealerdirect/phpcodesniffer-composer-installer true
+          composer config allow-plugins.phpstan/extension-installer true
+          composer config allow-plugins.php-http/discovery false
+          composer config allow-plugins.symfony/runtime false
+          composer config allow-plugins.tbachert/spi false
           composer config repositories.drupal composer https://packages.drupal.org/8
           composer config extra.drupal-scaffold.locations.web-root "web/"
           composer config --json extra.installer-paths '{

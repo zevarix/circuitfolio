@@ -2,13 +2,15 @@ langcode: en
 zevarix:
   default_mode: system
   allow_visitor_mode_switch: true
-  default_palette: slate
+  default_palette: drafting-vellum
   allow_visitor_palette_switch: true
   enabled_palettes:
+    - drafting-vellum
+    - titanium-caliper
+    - aged-copper
     - slate
     - brushed-aluminum
     - sonoran-dusk
     - alpine-lake
     - redwood
-    - aged-copper
   custom_palettes: {}

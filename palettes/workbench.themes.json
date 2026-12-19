@@ -1,0 +1,175 @@
+{
+  "version": "1.0.0",
+  "name": "circuitfolio-workbench-colorations",
+  "description": "Default Precision Workbench palettes for Circuitfolio 2.0: blueprint Drafting Vellum and anodized Titanium Caliper.",
+  "defaultColoration": "drafting-vellum",
+  "defaultTheme": "light",
+  "semantic": {
+    "light": {
+      "red": "#a92a25",
+      "red-dark": "#87211d",
+      "red-soft": "#fcebe8",
+      "amber": "#7d5600",
+      "amber-bg": "#fff3d6",
+      "amber-line": "#b08028",
+      "green": "#24633c",
+      "green-dark": "#1a4f2c",
+      "green-bg": "#e7f3e9",
+      "info": "#225c9e",
+      "info-bg": "#e8f0fc",
+      "info-line": "#4e7faf"
+    },
+    "dark": {
+      "red": "#ffa59d",
+      "red-dark": "#e97870",
+      "red-soft": "#3b2025",
+      "amber": "#edc56d",
+      "amber-bg": "#352b15",
+      "amber-line": "#9e7d38",
+      "green": "#8dd4a4",
+      "green-dark": "#67b780",
+      "green-bg": "#182f24",
+      "info": "#a7c8ff",
+      "info-bg": "#1b2b45",
+      "info-line": "#587fb7"
+    }
+  },
+  "colorations": [
+    {
+      "id": "drafting-vellum",
+      "label": "Drafting Vellum",
+      "inspiration": "Architectural drafting vellum, Prussian blueprint ink, graphite T-square rules, and machined brass dividers.",
+      "source": "Cool blueprint-tinted archival drafting vellum surfaces paired with a deep Prussian blueprint navigation rail in light mode, shifting to a midnight cyanotype workspace in dark mode.",
+      "light": {
+        "ground": "#eef2f6",
+        "card": "#fafcff",
+        "panel": "#dfe6ee",
+        "ink": "#182738",
+        "ink-2": "#2c4057",
+        "ink-3": "#435972",
+        "line": "#c0ccd9",
+        "line-2": "#6b7f96",
+        "sidebar": "#16263a",
+        "sidebar-2": "#213650",
+        "sidebar-text": "#dde7f2",
+        "side-ink": "#edf3fa",
+        "side-strong": "#ffffff",
+        "side-dim": "#b3c7dc",
+        "side-line": "#557191",
+        "track": "#cbd6e2",
+        "on-ink": "#f7fbff",
+        "ink-hover": "#28405c",
+        "switch-off-bg": "#667a90",
+        "detail": "#9a6b2f"
+      },
+      "dark": {
+        "ground": "#101822",
+        "card": "#172331",
+        "panel": "#1f2e40",
+        "ink": "#eef4fa",
+        "ink-2": "#c9d7e6",
+        "ink-3": "#9db3c9",
+        "line": "#32465c",
+        "line-2": "#6c87a3",
+        "sidebar": "#0b121b",
+        "sidebar-2": "#162436",
+        "sidebar-text": "#d4e2f0",
+        "side-ink": "#e8f1fa",
+        "side-strong": "#ffffff",
+        "side-dim": "#a4bbd3",
+        "side-line": "#4d6b8a",
+        "track": "#293c52",
+        "on-ink": "#0f1c2b",
+        "ink-hover": "#d4e3f2",
+        "switch-off-bg": "#6e88a3",
+        "detail": "#d6a45e"
+      },
+      "pop": [
+        {
+          "label": "Blueprint Prussian",
+          "hex": "#2a5783"
+        },
+        {
+          "label": "Machined brass",
+          "hex": "#b48342"
+        },
+        {
+          "label": "Cyanotype wash",
+          "hex": "#6a96b8"
+        },
+        {
+          "label": "Lead graphite",
+          "hex": "#4a5c70"
+        }
+      ]
+    },
+    {
+      "id": "titanium-caliper",
+      "label": "Titanium Caliper",
+      "inspiration": "Anodized bead-blasted titanium, optical bench vernier scales, dark spruce-slate bezels, and calibrated brass ticks.",
+      "source": "Cool mineral-titanium surfaces and a matte anodized instrument rail in light mode, transitioning to a dark optical bench chassis with calibrated brass accents in dark mode.",
+      "light": {
+        "ground": "#ecefed",
+        "card": "#f9fbfa",
+        "panel": "#dfe5e1",
+        "ink": "#1c2825",
+        "ink-2": "#31423e",
+        "ink-3": "#475b55",
+        "line": "#c2ccc8",
+        "line-2": "#6e7f79",
+        "sidebar": "#1b2623",
+        "sidebar-2": "#263632",
+        "sidebar-text": "#dce6e2",
+        "side-ink": "#edf4f1",
+        "side-strong": "#ffffff",
+        "side-dim": "#b0c4bd",
+        "side-line": "#567068",
+        "track": "#cbd5d0",
+        "on-ink": "#f7fbf9",
+        "ink-hover": "#2d403b",
+        "switch-off-bg": "#687a74",
+        "detail": "#8c7335"
+      },
+      "dark": {
+        "ground": "#131817",
+        "card": "#1b2321",
+        "panel": "#232e2b",
+        "ink": "#edf3f0",
+        "ink-2": "#c9d6d1",
+        "ink-3": "#9db0a9",
+        "line": "#354540",
+        "line-2": "#6c847c",
+        "sidebar": "#0d1211",
+        "sidebar-2": "#192421",
+        "sidebar-text": "#d3e0db",
+        "side-ink": "#e8f1ee",
+        "side-strong": "#ffffff",
+        "side-dim": "#a3bab2",
+        "side-line": "#4c665e",
+        "track": "#2c3a36",
+        "on-ink": "#101b18",
+        "ink-hover": "#d3e2dc",
+        "switch-off-bg": "#70877f",
+        "detail": "#cbb06a"
+      },
+      "pop": [
+        {
+          "label": "Bead-blasted titanium",
+          "hex": "#8d9c96"
+        },
+        {
+          "label": "Vernier brass",
+          "hex": "#a88f4c"
+        },
+        {
+          "label": "Spruce bezel",
+          "hex": "#33544a"
+        },
+        {
+          "label": "Optical carbon",
+          "hex": "#283330"
+        }
+      ]
+    }
+  ]
+}
