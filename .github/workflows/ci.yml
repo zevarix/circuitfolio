@@ -209,7 +209,7 @@ jobs:
           BUILD_DIR="/tmp/drupal-ci"
           cd "$BUILD_DIR"
 
-          php -S 127.0.0.1:8888 -t "$BUILD_DIR/web" "$BUILD_DIR/web/.ht.router.php" \
+          sh -c 'cd /tmp/drupal-ci/web && exec php -S 127.0.0.1:8888 .ht.router.php' \
             > /tmp/drupal-phpunit-server.log 2>&1 &
           SERVER_PID=$!
           trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
@@ -323,7 +323,7 @@ jobs:
           set -euo pipefail
           BUILD_DIR="/tmp/drupal-a11y"
 
-          php -S 127.0.0.1:8888 -t "$BUILD_DIR/web" "$BUILD_DIR/web/.ht.router.php" \
+          sh -c 'cd /tmp/drupal-a11y/web && exec php -S 127.0.0.1:8888 .ht.router.php' \
             > /tmp/drupal-a11y-server.log 2>&1 &
           SERVER_PID=$!
           trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
