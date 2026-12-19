@@ -29,10 +29,8 @@
     border-bottom: 1px solid var(--side-line);
   }
 
-  @media (height <= 520px) {
-    .cf-mobile-bar {
-      position: static;
-    }
+  .cf-mobile-bar--in-flow {
+    position: static;
   }
 
   .cf-mobile-bar__brand {
@@ -104,12 +102,15 @@
     color: var(--sidebar-text);
     background-color: var(--sidebar);
     transform: translateX(-100%);
-    transition: transform var(--cf-transition-drawer);
+    transition: transform var(--cf-transition-drawer), visibility 0s linear var(--cf-transition-drawer);
+    visibility: hidden;
     border-right: 1px solid var(--side-line);
   }
 
   .cf-rail[data-drawer-open='true'] {
     transform: translateX(0);
+    transition: transform var(--cf-transition-drawer), visibility 0s linear 0s;
+    visibility: visible;
   }
 
   .cf-rail__header {
@@ -590,6 +591,7 @@
       width: var(--cf-rail-width);
       height: calc(100dvh - var(--drupal-displace-offset-top, 0px));
       transform: none;
+      visibility: visible;
     }
 
     .cf-canvas__grid--with-aside {
@@ -615,6 +617,7 @@
       position: static;
       width: auto;
       transform: none;
+      visibility: visible;
       border-right: 0;
       border-bottom: 1px solid var(--side-line);
     }

@@ -15,9 +15,6 @@
       {% for item in items %}
         {% set fragment = item.url.getOption('fragment') %}
         {% set link_attributes = create_attribute().addClass('cf-rail-menu__link') %}
-        {% if item.in_active_trail and not fragment %}
-          {% set link_attributes = link_attributes.addClass('is-active') %}
-        {% endif %}
         <li{{ item.attributes.addClass('cf-rail-menu__item') }}>
           {% if fragment %}
             <a{{ link_attributes }} href="{{ item.url }}">{{ item.title }}</a>

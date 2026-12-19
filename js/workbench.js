@@ -42,10 +42,15 @@
         if (rail && openBtn && backdrop) {
           const media = window.matchMedia(DESKTOP_QUERY);
 
+          const syncInert = () => {
+            rail.inert = !media.matches && rail.dataset.drawerOpen !== 'true';
+          };
+
           const setOpen = (isOpen, restoreFocus = false) => {
             const effectiveOpen = !media.matches && isOpen;
             rail.dataset.drawerOpen = effectiveOpen ? 'true' : 'false';
             backdrop.dataset.visible = effectiveOpen ? 'true' : 'false';
+            syncInert();
             openBtn.setAttribute(
               'aria-expanded',
               effectiveOpen ? 'true' : 'false',
@@ -67,6 +72,8 @@
             }
           };
 
+          syncInert();
+
           const onOpenClick = () => setOpen(true, false);
           const onCloseClick = () => setOpen(false, true);
           const onBackdropClick = () => setOpen(false, true);
@@ -78,6 +85,8 @@
           const onMediaChange = () => {
             if (media.matches && rail.dataset.drawerOpen === 'true') {
               setOpen(false, false);
+            } else {
+              syncInert();
             }
           };
           const onRailClick = (event) => {
@@ -109,6 +118,7 @@
             document.removeEventListener('keydown', onKeydown);
             media.removeEventListener('change', onMediaChange);
             rail.removeEventListener('click', onRailClick);
+            rail.inert = false;
             document.body.style.overflow = '';
           });
         }
@@ -116,7 +126,10 @@
         if (mobileBar && typeof ResizeObserver === 'function') {
           const syncOffset = () => {
             const height = mobileBar.getBoundingClientRect().height;
-            const padding = height > 0 ? Math.ceil(height + 16) : 24;
+            const viewportHeight = document.documentElement.clientHeight;
+            const inFlow = height > 0 && height * 4 >= viewportHeight;
+            mobileBar.classList.toggle('cf-mobile-bar--in-flow', inFlow);
+            const padding = !inFlow && height > 0 ? Math.ceil(height + 16) : 16;
             document.documentElement.style.setProperty(
               '--cf-header-scroll-padding',
               `${padding}px`,
@@ -125,7 +138,12 @@
           syncOffset();
           const ro = new ResizeObserver(syncOffset);
           ro.observe(mobileBar);
-          cleanups.push(() => ro.disconnect());
+          window.addEventListener('resize', syncOffset);
+          cleanups.push(() => {
+            ro.disconnect();
+            window.removeEventListener('resize', syncOffset);
+            mobileBar.classList.remove('cf-mobile-bar--in-flow');
+          });
         }
 
         // 2. Contextual Document Outline & Section Spy inside the rail.
@@ -195,11 +213,18 @@
       });
 
       // 3. Accessible code block copy buttons (skip when HighlightJS copy owns them).
+      const hasExternalCodeCopy =
+        typeof window.CopyButtonPlugin === 'function' ||
+        Boolean(
+          document.querySelector(
+            'script[src*="highlightjs-copy"], link[href*="highlightjs-copy"]',
+          ),
+        );
       const codeBlocks = once('circuitfolio-code-copy', 'main pre', context);
       codeBlocks.forEach((pre, index) => {
         if (
+          hasExternalCodeCopy ||
           !pre.querySelector('code') ||
-          typeof window.CopyButtonPlugin === 'function' ||
           pre.closest('.hljs-copy-wrapper') ||
           pre.querySelector('.hljs-copy-button') ||
           pre.querySelector('code.hljs') ||
