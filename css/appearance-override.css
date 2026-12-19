@@ -46,10 +46,10 @@
   }
 
   .cf-rail-bench .coloration-switcher__mode-btn[aria-pressed='true'] {
-    border-color: var(--side-strong);
     color: var(--sidebar);
     background-color: var(--side-strong);
     font-weight: 700;
+    border-color: var(--side-strong);
   }
 
   .cf-rail-bench .coloration-switcher__palette {

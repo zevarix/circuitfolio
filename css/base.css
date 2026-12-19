@@ -38,15 +38,15 @@
   }
 
   h1 {
-    margin-block-start: 0;
     font-size: clamp(1.65rem, 3vw, 2.35rem);
+    margin-block-start: 0;
     letter-spacing: -0.025em;
   }
 
   h2 {
+    font-size: clamp(1.25rem, 2vw, 1.55rem);
     padding-block-end: var(--cf-space-2);
     border-bottom: 1px solid var(--line);
-    font-size: clamp(1.25rem, 2vw, 1.55rem);
   }
 
   h3 {
@@ -128,9 +128,9 @@
     margin-block: var(--cf-space-5);
     margin-inline: 0;
     padding: var(--cf-space-3) var(--cf-space-5);
-    border-left: 3px solid var(--detail);
     color: var(--ink-2);
     background-color: var(--card);
+    border-left: 3px solid var(--detail);
   }
 
   blockquote p:last-child {
@@ -186,8 +186,8 @@
   th,
   td {
     padding: var(--cf-space-2) var(--cf-space-3);
-    border-bottom: 1px solid var(--line);
     text-align: left;
+    border-bottom: 1px solid var(--line);
     vertical-align: top;
   }
 
@@ -206,10 +206,10 @@
 
   label {
     display: block;
-    margin-block-end: var(--cf-space-1);
     color: var(--ink);
     font-size: 0.9rem;
     font-weight: 600;
+    margin-block-end: var(--cf-space-1);
   }
 
   input[type='text'],
@@ -243,8 +243,8 @@
   textarea.error,
   select.error,
   [aria-invalid='true'] {
-    border-color: var(--red);
     background-color: var(--red-soft);
+    border-color: var(--red);
   }
 
   .form-item {
@@ -252,9 +252,9 @@
   }
 
   .form-item .description {
-    margin-block-start: var(--cf-space-1);
     color: var(--ink-3);
     font-size: 0.85rem;
+    margin-block-start: var(--cf-space-1);
   }
 
   .button,
@@ -283,23 +283,23 @@
   .button:hover,
   input[type='submit']:hover,
   .cf-btn:hover {
-    border-color: var(--ink);
     background-color: var(--panel);
+    border-color: var(--ink);
   }
 
   .button--primary,
   input[type='submit'].button--primary,
   .cf-btn--primary {
-    border-color: var(--ink);
     color: var(--on-ink);
     background-color: var(--ink);
+    border-color: var(--ink);
   }
 
   .button--primary:hover,
   input[type='submit'].button--primary:hover,
   .cf-btn--primary:hover {
-    border-color: var(--ink-hover);
     color: var(--on-ink);
     background-color: var(--ink-hover);
+    border-color: var(--ink-hover);
   }
 }
