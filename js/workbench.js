@@ -155,7 +155,13 @@
         );
         if (tocSection && tocList && main && !hasNativeToc) {
           const headings = Array.from(main.querySelectorAll('h2, h3')).filter(
-            (h) => !h.closest('.visually-hidden') && h.textContent.trim(),
+            (h) =>
+              !h.closest('.visually-hidden') &&
+              !h.querySelector('a[href]') &&
+              !h.closest(
+                '.views-row, .cf-node--teaser, .journal-card, .tutorial-card, .project-card',
+              ) &&
+              h.textContent.trim(),
           );
           if (headings.length >= 2) {
             const usedIds = new Set();
