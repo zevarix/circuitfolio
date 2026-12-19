@@ -28,7 +28,7 @@
   }
 
   Drupal.behaviors.circuitfolioWorkbench = {
-    attach(context) {
+    attach(context, settings) {
       // 1. Mobile drawer & sticky header offset (document-level shell).
       const shells = once('circuitfolio-shell', '.cf-shell', context);
       shells.forEach((shell) => {
@@ -311,6 +311,7 @@
 
       // 3. Accessible code block copy buttons (skip when HighlightJS copy owns them).
       const hasExternalCodeCopy =
+        settings?.enableCopyButton === true ||
         typeof window.CopyButtonPlugin === 'function' ||
         Boolean(
           document.querySelector(
