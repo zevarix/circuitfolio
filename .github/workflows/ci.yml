@@ -174,7 +174,8 @@ jobs:
           composer config allow-plugins.symfony/runtime false
           composer config allow-plugins.tbachert/spi false
           composer config repositories.drupal composer https://packages.drupal.org/8
-          composer config extra.drupal-scaffold.locations.web-root "web/"
+          composer config --json extra.drupal-scaffold '{"locations":{"web-root":"web/"}}'
+          # shellcheck disable=SC2016
           composer config --json extra.installer-paths '{
             "web/core": ["type:drupal-core"],
             "web/modules/contrib/{$name}": ["type:drupal-module"],
@@ -281,7 +282,8 @@ jobs:
           composer config allow-plugins.symfony/runtime false
           composer config allow-plugins.tbachert/spi false
           composer config repositories.drupal composer https://packages.drupal.org/8
-          composer config extra.drupal-scaffold.locations.web-root "web/"
+          composer config --json extra.drupal-scaffold '{"locations":{"web-root":"web/"}}'
+          # shellcheck disable=SC2016
           composer config --json extra.installer-paths '{
             "web/core": ["type:drupal-core"],
             "web/modules/contrib/{$name}": ["type:drupal-module"],
