@@ -45,7 +45,7 @@
         {{ page.branding }}
       {% else %}
         <div class="cf-brand">
-          <span class="cf-brand__mark" aria-hidden="true">{{ circuitfolio_site_name|default('CF')|slice(0, 2)|upper }}</span>
+          <span class="cf-brand__mark" aria-hidden="true">{{ circuitfolio_brand_mark|default(circuitfolio_site_name|default('CF')|slice(0, 2)|upper) }}</span>
           <div class="cf-brand__text">
             <a class="cf-brand__name" href="{{ path('<front>') }}">
               {{ circuitfolio_site_name|default('Circuitfolio') }}

@@ -10,7 +10,7 @@
       <img src="{{ site_logo }}" alt="{{ 'Home'|t }}">
     </a>
   {% elseif site_name %}
-    <span class="cf-brand__mark" aria-hidden="true">{{ site_name|slice(0, 2)|upper }}</span>
+    <span class="cf-brand__mark" aria-hidden="true">{{ circuitfolio_brand_mark|default(site_name|slice(0, 2)|upper) }}</span>
   {% endif %}
 
   <div class="cf-brand__text">
