@@ -103,7 +103,7 @@ Individual tool commands:
 - `npm run test:a11y`: Playwright + `@axe-core/playwright` WCAG 2.2 AA gate
 
 > **Pre-release `drupal/coloration` resolution in CI:** Until
-> `drupal/coloration` `1.0.0-alpha1` is tagged on `packages.drupal.org/8`,
+> `drupal/coloration` `1.0.0-rc1` is tagged on `packages.drupal.org/8`,
 > `.github/workflows/ci.yml` automatically detects a sibling `../coloration`
 > path checkout or the `COLORATION_REPO_URL` repository variable (with optional
 > `COLORATION_CONSTRAINT`, defaulting to `1.0.x-dev as 1.0.0`). Unset
@@ -125,8 +125,8 @@ Individual tool commands:
 ## Licensing and credits
 
 - Theme code, templates, stylesheets, and configuration are licensed under
-  **GPL-2.0-or-later** (see `LICENSE.txt`; Drupal.org release packaging
-  manages `LICENSE.txt` automatically on published tarballs).
+  **GPL-2.0-or-later** (Drupal.org release packaging injects `LICENSE.txt`
+  automatically on published tarballs).
 - Palette specification and upstream catalog by
   [Zevarix Themes](https://github.com/zevarix/themes) (MIT License,
   Copyright © 2026 Peder Klockmann).
