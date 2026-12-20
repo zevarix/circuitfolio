@@ -173,7 +173,7 @@ jobs:
           composer config allow-plugins.php-http/discovery false
           composer config allow-plugins.symfony/runtime true
           composer config allow-plugins.tbachert/spi false
-          composer config --json preferred-install '{"drupal/core":"source","*":"dist"}'
+          composer config preferred-install.drupal/core source
           composer config repositories.drupal composer https://packages.drupal.org/8
           composer config --json extra.drupal-scaffold '{"locations":{"web-root":"web/"}}'
           # shellcheck disable=SC2016
@@ -288,7 +288,7 @@ jobs:
           composer config allow-plugins.php-http/discovery false
           composer config allow-plugins.symfony/runtime true
           composer config allow-plugins.tbachert/spi false
-          composer config --json preferred-install '{"drupal/core":"source","*":"dist"}'
+          composer config preferred-install.drupal/core source
           composer config repositories.drupal composer https://packages.drupal.org/8
           composer config --json extra.drupal-scaffold '{"locations":{"web-root":"web/"}}'
           # shellcheck disable=SC2016
