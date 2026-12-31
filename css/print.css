@@ -44,7 +44,6 @@
     h3,
     h4 {
       break-after: avoid;
-      page-break-after: avoid;
     }
 
     pre,
@@ -52,7 +51,6 @@
     blockquote,
     figure {
       break-inside: avoid;
-      page-break-inside: avoid;
     }
 
     a[href^='http']::after {
